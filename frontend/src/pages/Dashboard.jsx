@@ -159,14 +159,21 @@ function Dashboard() {
       const appointments = Array.isArray(appointmentsRes.data) ? appointmentsRes.data : [];
       const today = new Date().toISOString().split("T")[0];
 
-      const pending = appointments.filter((a) => a.status === "PENDING").length;
-      const approved = appointments.filter((a) => a.status === "APPROVED").length;
-      const rejected = appointments.filter((a) => a.status === "REJECTED").length;
+      const normalizeStatus = (status) => {
+        const s = String(status || "").trim().toUpperCase();
+        if (["APPROVED", "CONFIRMED", "COMPLETED", "BOOKED"].includes(s)) return "APPROVED";
+        if (["REJECTED", "CANCELLED", "CANCELED"].includes(s)) return "REJECTED";
+        return "PENDING";
+      };
+
+      const pending = appointments.filter((a) => normalizeStatus(a.status) === "PENDING").length;
+      const approved = appointments.filter((a) => normalizeStatus(a.status) === "APPROVED").length;
+      const rejected = appointments.filter((a) => normalizeStatus(a.status) === "REJECTED").length;
 
       setStats({
         patients: patients.length,
         doctors: doctors.length,
-        todayAppointments: appointments.filter((a) => a.date === today).length,
+        todayAppointments: appointments.filter((a) => String(a.date || "").startsWith(today)).length,
         totalAppointments: appointments.length,
         revenue: approved * 500,
         pending,
@@ -177,17 +184,21 @@ function Dashboard() {
       const latestActivities = appointments
         .slice(-5)
         .reverse()
-        .map((a) => ({
-          icon: a.status === "APPROVED" ? "✓" : a.status === "REJECTED" ? "✕" : "•",
-          text: `${a.patientName || "Patient"} — ${a.doctor?.name ? `Dr. ${a.doctor.name}` : "Unassigned"} (${a.status || "PENDING"})`,
-          time: a.date || "Scheduled",
-          color:
-            a.status === "APPROVED"
-              ? "border-emerald-500/30 text-emerald-400"
-              : a.status === "REJECTED"
-              ? "border-rose-500/30 text-rose-400"
-              : "border-cyan-500/30 text-cyan-400",
-        }));
+        .map((a) => {
+          const normalized = normalizeStatus(a.status);
+          const docName = a.doctorName || a.doctor?.name;
+          return {
+            icon: normalized === "APPROVED" ? "✓" : normalized === "REJECTED" ? "✕" : "•",
+            text: `${a.patientName || "Patient"} — ${docName ? (docName.startsWith("Dr.") ? docName : `Dr. ${docName}`) : "Unassigned"} (${a.status || "PENDING"})`,
+            time: a.date || "Scheduled",
+            color:
+              normalized === "APPROVED"
+                ? "border-emerald-500/30 text-emerald-400"
+                : normalized === "REJECTED"
+                ? "border-rose-500/30 text-rose-400"
+                : "border-cyan-500/30 text-cyan-400",
+          };
+        });
       setRecentActivities(latestActivities);
     } catch (err) {
       console.log(err);
