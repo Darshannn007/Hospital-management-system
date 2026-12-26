@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
 import { motion, AnimatePresence } from "framer-motion";
+import CustomSelect from "../components/CustomSelect";
 import { 
   IconCalendar, 
   IconFileInvoice, 
@@ -310,7 +311,7 @@ const Billing = () => {
           name: "Patient",
         },
         theme: {
-          color: "#06b6d4",
+          color: "#2b2026",
         },
         modal: {
           ondismiss: function () {
@@ -490,21 +491,22 @@ const Billing = () => {
               />
             </div>
 
-            <div>
+            <div className="relative z-30">
               <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1.5">Payment Status</label>
-              <select
+              <CustomSelect
                 value={adminForm.paymentStatus}
-                onChange={(e) =>
+                onChange={(val) =>
                   setAdminForm((prev) => ({
                     ...prev,
-                    paymentStatus: e.target.value,
+                    paymentStatus: val,
                   }))
                 }
-                className="w-full px-4 py-3 bg-slate-900/80 border border-white/12 rounded-xl text-xs outline-none text-slate-200 cursor-pointer focus:border-cyan-500"
-              >
-                <option value={PAYMENT_STATUS.PENDING} className="bg-slate-900 text-slate-200">PENDING</option>
-                <option value={PAYMENT_STATUS.DONE} className="bg-slate-900 text-slate-200">DONE</option>
-              </select>
+                placeholder="Select status..."
+                options={[
+                  { value: PAYMENT_STATUS.PENDING, label: "PENDING" },
+                  { value: PAYMENT_STATUS.DONE, label: "DONE" },
+                ]}
+              />
             </div>
 
             <div>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { addPatient, updatePatient } from "../services/patientService";
 import { toast } from "react-hot-toast";
+import CustomSelect from "./CustomSelect";
 
 function AddPatientForm({ onClose, editPatient }) {
   const [formData, setFormData] = useState({
@@ -26,15 +27,15 @@ function AddPatientForm({ onClose, editPatient }) {
     try {
       if (editPatient && editPatient.id) {
         await updatePatient(editPatient.id, formData);
-        toast.success("Patient updated successfully! ✅");
+        toast.success("Patient updated successfully!");
       } else {
         await addPatient(formData);
-        toast.success("Patient registered successfully! ✅");
+        toast.success("Patient registered successfully!");
       }
       onClose();
     } catch (error) {
       console.log(error);
-      toast.error("Failed to save patient record ❌");
+      toast.error("Failed to save patient record");
     } finally {
       setIsLoading(false);
     }
@@ -47,77 +48,70 @@ function AddPatientForm({ onClose, editPatient }) {
   }, [editPatient]);
 
   return (
-    <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-4 z-50">
+    <div className="fixed inset-0 bg-[#2b2026]/45 backdrop-blur-md flex items-center justify-center p-4 z-50">
       <motion.form
-        initial={{ scale: 0.85, y: 15, opacity: 0 }}
+        initial={{ scale: 0.92, y: 16, opacity: 0 }}
         animate={{ scale: 1, y: 0, opacity: 1 }}
-        exit={{ scale: 0.85, y: 15, opacity: 0 }}
-        transition={{ type: "spring", stiffness: 220, damping: 20 }}
+        exit={{ scale: 0.92, y: 16, opacity: 0 }}
+        transition={{ type: "spring", stiffness: 260, damping: 24 }}
         onSubmit={handleSubmit}
-        className="glass-card p-6 rounded-3xl w-full max-w-sm space-y-5 text-slate-200"
+        className="glass-card p-7 rounded-[28px] w-full max-w-sm space-y-5"
       >
         <div>
-          <h2 className="text-xl font-black text-white uppercase tracking-tight">
-            {editPatient ? "Edit Patient Record" : "Add New Patient"}
-          </h2>
-          <p className="text-[10px] text-cyan-400 font-bold uppercase tracking-widest mt-0.5">
+          <p className="editorial-kicker text-[#7c5265] dark:text-[#e6b39d]">
             HMS Registry Module
           </p>
+          <h2 className="text-xl font-semibold text-[#2b2026] dark:text-[#f5ede8] tracking-tight mt-1">
+            {editPatient ? "Edit Patient Record" : "Add New Patient"}
+          </h2>
         </div>
 
-        {/* Input Fields */}
         <div className="space-y-4">
           <div>
-            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1.5">
-              Full Name
-            </label>
+            <label className="editorial-kicker block mb-1.5">Full Name</label>
             <input
               type="text"
               name="name"
               placeholder="Enter patient full name"
               value={formData.name || ""}
               onChange={handleChange}
-              className="w-full px-4 py-3 glass-input rounded-xl text-xs outline-none"
+              className="w-full px-4 py-3 glass-input rounded-2xl text-xs outline-none"
               required
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-3.5">
             <div>
-              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1.5">
-                Age
-              </label>
+              <label className="editorial-kicker block mb-1.5">Age</label>
               <input
                 type="number"
                 name="age"
                 placeholder="Age"
                 value={formData.age || ""}
                 onChange={handleChange}
-                className="w-full px-4 py-3 glass-input rounded-xl text-xs outline-none"
+                className="w-full px-4 py-3 glass-input rounded-2xl text-xs outline-none"
                 required
               />
             </div>
 
-            <div>
-              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1.5">
-                Gender
-              </label>
-              <select
-                name="gender"
+            <div className="relative z-30">
+              <label className="editorial-kicker block mb-1.5">Gender</label>
+              <CustomSelect
                 value={formData.gender || ""}
-                onChange={handleChange}
-                className="w-full px-4 py-3 bg-slate-900/80 border border-white/12 rounded-xl text-xs outline-none text-slate-200 cursor-pointer focus:border-cyan-500"
-                required
-              >
-                <option value="" className="bg-slate-900 text-slate-400">Gender</option>
-                <option value="Male" className="bg-slate-900 text-slate-200">Male</option>
-                <option value="Female" className="bg-slate-900 text-slate-200">Female</option>
-              </select>
+                onChange={(val) =>
+                  setFormData((prev) => ({ ...prev, gender: val }))
+                }
+                placeholder="Select"
+                options={[
+                  { value: "Male", label: "Male" },
+                  { value: "Female", label: "Female" },
+                ]}
+              />
             </div>
           </div>
 
           <div>
-            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1.5">
+            <label className="editorial-kicker block mb-1.5">
               Phone Number
             </label>
             <input
@@ -126,28 +120,27 @@ function AddPatientForm({ onClose, editPatient }) {
               placeholder="e.g. +91 98765 43210"
               value={formData.phone || ""}
               onChange={handleChange}
-              className="w-full px-4 py-3 glass-input rounded-xl text-xs outline-none"
+              className="w-full px-4 py-3 glass-input rounded-2xl text-xs outline-none"
               required
             />
           </div>
         </div>
 
-        {/* Buttons */}
-        <div className="flex justify-end items-center gap-3 pt-2">
+        <div className="flex justify-end items-center gap-2.5 pt-2">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:bg-white/5 transition-colors uppercase tracking-wider"
+            className="px-5 py-2.5 rounded-full text-xs font-medium btn-soma-ghost"
           >
             Cancel
           </button>
 
           <motion.button
-            whileHover={{ scale: 1.01 }}
-            whileTap={{ scale: 0.99 }}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
             type="submit"
             disabled={isLoading}
-            className="px-5 py-2.5 btn-teal-outline rounded-xl text-xs font-bold uppercase tracking-wider"
+            className="px-6 py-2.5 btn-soma-primary rounded-full text-xs font-semibold tracking-wide"
           >
             {isLoading ? "Saving..." : "Save Record"}
           </motion.button>

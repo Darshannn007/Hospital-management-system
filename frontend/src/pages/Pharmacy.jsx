@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
+import CustomSelect from "../components/CustomSelect";
 import {
   IconPill,
   IconSearch,
@@ -328,29 +329,30 @@ const Pharmacy = () => {
           />
         </div>
 
-        <div className="flex gap-3 w-full md:w-auto">
-          <select
+        <div className="flex gap-3 w-full md:w-auto relative z-30">
+          <CustomSelect
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-full md:w-44 px-3 py-3 bg-slate-900/80 border border-white/12 rounded-xl text-xs outline-none text-slate-200 cursor-pointer focus:border-cyan-500"
-          >
-            <option value="ALL" className="bg-slate-900 text-slate-200">All Status</option>
-            <option value={STOCK_STATUS.AVAILABLE} className="bg-slate-900 text-slate-200">Available</option>
-            <option value={STOCK_STATUS.LOW} className="bg-slate-900 text-slate-200">Low Stock</option>
-            <option value={STOCK_STATUS.OUT} className="bg-slate-900 text-slate-200">Out of Stock</option>
-          </select>
+            onChange={(val) => setStatusFilter(val)}
+            placeholder="All Status"
+            className="w-full md:w-44"
+            options={[
+              { value: "ALL", label: "All Status" },
+              { value: STOCK_STATUS.AVAILABLE, label: "Available" },
+              { value: STOCK_STATUS.LOW, label: "Low Stock" },
+              { value: STOCK_STATUS.OUT, label: "Out of Stock" },
+            ]}
+          />
 
-          <select
+          <CustomSelect
             value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            className="w-full md:w-44 px-3 py-3 bg-slate-900/80 border border-white/12 rounded-xl text-xs outline-none text-slate-200 cursor-pointer focus:border-cyan-500"
-          >
-            {categories.map((category) => (
-              <option key={category} value={category} className="bg-slate-900 text-slate-200">
-                {category === "ALL" ? "All Categories" : category}
-              </option>
-            ))}
-          </select>
+            onChange={(val) => setCategoryFilter(val)}
+            placeholder="All Categories"
+            className="w-full md:w-44"
+            options={categories.map((category) => ({
+              value: category,
+              label: category === "ALL" ? "All Categories" : category,
+            }))}
+          />
         </div>
       </div>
 
@@ -417,7 +419,14 @@ const Pharmacy = () => {
               type="date"
               value={newMedicine.expiryDate}
               onChange={(e) => setNewMedicine((prev) => ({ ...prev, expiryDate: e.target.value }))}
-              className="w-full px-4 py-3 bg-slate-900/80 border border-white/12 rounded-xl text-xs text-slate-200 outline-none focus:border-cyan-500 cursor-pointer"
+              onClick={(e) => {
+                try {
+                  e.currentTarget.showPicker?.();
+                } catch {
+                  // Fallback for browsers that restrict showPicker()
+                }
+              }}
+              className="w-full px-4 py-3 rounded-2xl text-xs font-medium outline-none cursor-pointer"
             />
           </div>
 

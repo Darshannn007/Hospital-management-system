@@ -119,12 +119,14 @@ function Dashboard() {
   const [stats, setStats] = useState({
     patients: 0,
     todayAppointments: 0,
+    totalAppointments: 0,
     doctors: 0,
     revenue: 0,
     pending: 0,
     approved: 0,
     rejected: 0,
   });
+  const [recentActivities, setRecentActivities] = useState([]);
 
   const [patientStats, setPatientStats] = useState({
     totalBranches: branchTemplates.length,
@@ -152,7 +154,9 @@ function Dashboard() {
       const doctorsRes = await getDoctors();
       const appointmentsRes = await getAppointments();
 
-      const appointments = appointmentsRes.data || [];
+      const patients = Array.isArray(patientsRes.data) ? patientsRes.data : [];
+      const doctors = Array.isArray(doctorsRes.data) ? doctorsRes.data : [];
+      const appointments = Array.isArray(appointmentsRes.data) ? appointmentsRes.data : [];
       const today = new Date().toISOString().split("T")[0];
 
       const pending = appointments.filter((a) => a.status === "PENDING").length;
@@ -160,14 +164,31 @@ function Dashboard() {
       const rejected = appointments.filter((a) => a.status === "REJECTED").length;
 
       setStats({
-        patients: patientsRes.data.length,
-        doctors: doctorsRes.data.length,
+        patients: patients.length,
+        doctors: doctors.length,
         todayAppointments: appointments.filter((a) => a.date === today).length,
-        revenue: appointments.length * 500,
+        totalAppointments: appointments.length,
+        revenue: approved * 500,
         pending,
         approved,
         rejected,
       });
+
+      const latestActivities = appointments
+        .slice(-5)
+        .reverse()
+        .map((a) => ({
+          icon: a.status === "APPROVED" ? "✓" : a.status === "REJECTED" ? "✕" : "•",
+          text: `${a.patientName || "Patient"} — ${a.doctor?.name ? `Dr. ${a.doctor.name}` : "Unassigned"} (${a.status || "PENDING"})`,
+          time: a.date || "Scheduled",
+          color:
+            a.status === "APPROVED"
+              ? "border-emerald-500/30 text-emerald-400"
+              : a.status === "REJECTED"
+              ? "border-rose-500/30 text-rose-400"
+              : "border-cyan-500/30 text-cyan-400",
+        }));
+      setRecentActivities(latestActivities);
     } catch (err) {
       console.log(err);
       toast.error("Failed to load dashboard metrics");
@@ -231,42 +252,21 @@ function Dashboard() {
       setPatientStats({
         totalBranches: branchCount,
         totalDoctors,
-        totalSpecialists: allSpecializations.size || 12,
+        totalSpecialists: allSpecializations.size,
         totalNurses,
         totalDiseasesCured,
-        averageRating: 4.8,
+        averageRating: 0,
       });
     } catch (err) {
       console.log(err);
-
-      const fallbackBranches = branchTemplates.map((branch) => ({
-        ...branch,
-        doctorCount: branch.baseDoctors,
-        specialistCount: branch.baseSpecialists,
-        nurseCount: branch.baseNurses,
-        diseasesCured: branch.baseDiseasesCured,
-      }));
-
-      setBranchDetails(fallbackBranches);
+      setBranchDetails([]);
       setPatientStats({
-        totalBranches: fallbackBranches.length,
-        totalDoctors: fallbackBranches.reduce(
-          (sum, branch) => sum + branch.doctorCount,
-          0
-        ),
-        totalSpecialists: fallbackBranches.reduce(
-          (sum, branch) => sum + branch.specialistCount,
-          0
-        ),
-        totalNurses: fallbackBranches.reduce(
-          (sum, branch) => sum + branch.nurseCount,
-          0
-        ),
-        totalDiseasesCured: fallbackBranches.reduce(
-          (sum, branch) => sum + branch.diseasesCured,
-          0
-        ),
-        averageRating: 4.8,
+        totalBranches: 0,
+        totalDoctors: 0,
+        totalSpecialists: 0,
+        totalNurses: 0,
+        totalDiseasesCured: 0,
+        averageRating: 0,
       });
     } finally {
       setIsLoading(false);
@@ -293,10 +293,10 @@ function Dashboard() {
     },
   };
 
-  // Apex Charts Options adjusted for dark theme matching the reference
-  const chartColors = themeMode === "dark" 
-    ? ["#06b6d4", "#10b981", "#f43f5e"] 
-    : ["#0d9488", "#059669", "#e11d48"];
+  // Apex Charts Options tuned to the SOMA Editorial Ceramic palette
+  const chartColors = themeMode === "dark"
+    ? ["#e6b39d", "#b5dbc1", "#d99aa0"]
+    : ["#cf8a70", "#5d7a67", "#7c5265"];
 
   const barOptions = {
     chart: {
@@ -306,15 +306,15 @@ function Dashboard() {
     },
     xaxis: {
       categories: ["Pending", "Approved", "Rejected"],
-      labels: { style: { colors: themeMode === "dark" ? "#94a3b8" : "#64748b", fontFamily: "Outfit", fontWeight: 600 } },
+      labels: { style: { colors: themeMode === "dark" ? "#cbbcb5" : "#5c4f4a", fontFamily: "Plus Jakarta Sans", fontWeight: 600 } },
       axisBorder: { show: false },
       axisTicks: { show: false }
     },
     yaxis: {
-      labels: { style: { colors: themeMode === "dark" ? "#94a3b8" : "#64748b", fontFamily: "Outfit" } },
+      labels: { style: { colors: themeMode === "dark" ? "#cbbcb5" : "#5c4f4a", fontFamily: "Plus Jakarta Sans" } },
     },
     grid: {
-      borderColor: themeMode === "dark" ? "rgba(255, 255, 255, 0.05)" : "rgba(0, 0, 0, 0.05)",
+      borderColor: themeMode === "dark" ? "rgba(245, 237, 232, 0.08)" : "rgba(43, 32, 38, 0.08)",
       strokeDashArray: 4,
     },
     colors: chartColors,
@@ -323,20 +323,20 @@ function Dashboard() {
       gradient: {
         shade: themeMode === "dark" ? "dark" : "light",
         type: "vertical",
-        shadeIntensity: 0.35,
-        gradientToColors: themeMode === "dark" 
-          ? ["#0891b2", "#047857", "#be123c"]
-          : ["#0284c7", "#059669", "#f43f5e"],
+        shadeIntensity: 0.3,
+        gradientToColors: themeMode === "dark"
+          ? ["#c9856b", "#7ea18a", "#b06e76"]
+          : ["#b56d54", "#3f5e4a", "#523542"],
         inverseColors: false,
-        opacityFrom: 0.9,
-        opacityTo: 0.5,
+        opacityFrom: 0.92,
+        opacityTo: 0.62,
         stops: [0, 100]
       }
     },
     plotOptions: {
       bar: {
-        borderRadius: 8,
-        columnWidth: "40%",
+        borderRadius: 10,
+        columnWidth: "42%",
         distributed: true,
       },
     },
@@ -353,6 +353,10 @@ function Dashboard() {
   ];
 
   const pieOptions = {
+    chart: {
+      background: "transparent",
+      toolbar: { show: false },
+    },
     labels: ["Pending", "Approved", "Rejected"],
     colors: chartColors,
     fill: {
@@ -360,36 +364,36 @@ function Dashboard() {
       gradient: {
         shade: themeMode === "dark" ? "dark" : "light",
         type: "diagonal1",
-        shadeIntensity: 0.25,
-        gradientToColors: themeMode === "dark" 
-          ? ["#0891b2", "#059669", "#fb7185"]
-          : ["#38bdf8", "#34d399", "#fda4af"],
+        shadeIntensity: 0.2,
+        gradientToColors: themeMode === "dark"
+          ? ["#c9856b", "#7ea18a", "#b06e76"]
+          : ["#e6b39d", "#7fa089", "#9a7082"],
         opacityFrom: 0.95,
-        opacityTo: 0.75,
+        opacityTo: 0.78,
       }
     },
     legend: {
       position: "bottom",
-      fontFamily: "Outfit",
-      labels: { colors: themeMode === "dark" ? "#94a3b8" : "#64748b", useSeriesColors: false },
+      fontFamily: "Plus Jakarta Sans",
+      labels: { colors: themeMode === "dark" ? "#cbbcb5" : "#5c4f4a", useSeriesColors: false },
     },
     stroke: { width: 0 },
     dataLabels: {
-      style: { colors: ["#fff"], fontFamily: "Outfit", fontWeight: 600 },
+      style: { colors: ["#f8f3ef"], fontFamily: "Plus Jakarta Sans", fontWeight: 600 },
     },
     plotOptions: {
       borderWidth: 0,
       pie: {
         donut: {
-          size: "70%",
+          size: "72%",
           labels: {
             show: true,
             total: {
               show: true,
               label: "TOTAL",
-              fontFamily: "Outfit",
-              fontWeight: 700,
-              color: themeMode === "dark" ? "#06b6d4" : "#0d9488",
+              fontFamily: "Plus Jakarta Sans",
+              fontWeight: 600,
+              color: themeMode === "dark" ? "#e6b39d" : "#2b2026",
               formatter: () => stats.pending + stats.approved + stats.rejected
             }
           }
@@ -451,15 +455,17 @@ function Dashboard() {
       value: stats.patients,
       gradient: "from-cyan-550/20 to-cyan-700/25 border-cyan-500/30",
       glowClass: "glow-cyan",
-      trend: "+12%",
+      trend: `${stats.patients} records`,
+      meta: "from database",
     },
     {
-      title: "Appointments Scheduled",
+      title: "Today's Appointments",
       icon: <Calendar size={20} className="text-purple-400" />,
       value: stats.todayAppointments,
       gradient: "from-purple-550/20 to-purple-700/25 border-purple-500/30",
       glowClass: "glow-purple",
-      trend: "+8%",
+      trend: `${stats.totalAppointments} total`,
+      meta: `${stats.pending} pending`,
     },
     {
       title: "Available Doctors",
@@ -467,15 +473,17 @@ function Dashboard() {
       value: stats.doctors,
       gradient: "from-emerald-550/20 to-emerald-700/25 border-emerald-500/30",
       glowClass: "glow-emerald",
-      trend: "+2 new",
+      trend: `${stats.doctors} active`,
+      meta: "registered",
     },
     {
-      title: "Month Revenue Estimate",
+      title: "Estimated Revenue",
       icon: <DollarSign size={20} className="text-indigo-400" />,
       value: `₹${stats.revenue.toLocaleString()}`,
       gradient: "from-indigo-550/20 to-indigo-700/25 border-indigo-500/30",
       glowClass: "glow-indigo",
-      trend: "+15%",
+      trend: `${stats.approved} approved`,
+      meta: "× ₹500",
     },
   ];
 
@@ -483,13 +491,6 @@ function Dashboard() {
     { icon: <Plus size={16} />, text: "Book Appointment", path: "/appointments", color: "from-cyan-500/20 to-cyan-900"},
     { icon: <Users size={16} />, text: "Patient Directory", path: "/patients", color: "from-purple-500/20 to-purple-700/25 border-purple-500/30 text-purple-400" },
     { icon: <FileText size={16} />, text: "Digital Invoicing", path: "/billing", color: "from-emerald-500/20 to-emerald-700/25 border-emerald-500/30 text-emerald-400" },
-  ];
-
-  const recentActivities = [
-    { icon: "📅", text: "New appointment request placed", time: "2 mins ago", color: "border-cyan-500/30 text-cyan-400" },
-    { icon: "👨‍⚕️", text: "Doctor availability calendar revised", time: "15 mins ago", color: "border-purple-500/30 text-purple-400" },
-    { icon: "🧑‍🦱", text: "New patient verification completed", time: "1 hour ago", color: "border-emerald-500/30 text-emerald-400" },
-    { icon: "💊", text: "Pharmacy invoice draft generated", time: "2 hours ago", color: "border-indigo-500/30 text-indigo-400" },
   ];
 
   return (
@@ -776,7 +777,7 @@ function Dashboard() {
                     <div className="flex items-center gap-1.5 text-emerald-400 font-bold text-xs mt-1.5">
                       <TrendingUp size={14} />
                       <span>{item.trend}</span>
-                      <span className="text-slate-550 font-bold text-[9px] uppercase tracking-widest">vs prev</span>
+                      <span className="text-slate-550 font-bold text-[9px] uppercase tracking-widest">{item.meta}</span>
                     </div>
                   </div>
                   <div className={`w-10 h-10 rounded-xl border ${item.gradient} flex items-center justify-center text-white z-10`}>
@@ -876,22 +877,28 @@ function Dashboard() {
               </div>
 
               <div className="space-y-4 pt-2">
-                {recentActivities.map((activity, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center gap-4 p-3 rounded-xl hover:bg-white/5 border border-transparent hover:border-white/5 transition-colors"
-                  >
-                    <div className={`w-9 h-9 rounded-xl border ${activity.color} flex items-center justify-center font-bold text-sm shadow-sm shrink-0 bg-white/3`}>
-                      {activity.icon}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs font-bold text-slate-200 truncate">
-                        {activity.text}
-                      </p>
-                      <p className="text-[10px] text-slate-450 font-bold uppercase tracking-wider mt-0.5">{activity.time}</p>
-                    </div>
+                {recentActivities.length === 0 ? (
+                  <div className="text-center py-8 text-xs text-slate-400">
+                    No recent activity found in database
                   </div>
-                ))}
+                ) : (
+                  recentActivities.map((activity, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-center gap-4 p-3 rounded-xl hover:bg-white/5 border border-transparent hover:border-white/5 transition-colors"
+                    >
+                      <div className={`w-9 h-9 rounded-xl border ${activity.color} flex items-center justify-center font-bold text-sm shadow-sm shrink-0 bg-white/3`}>
+                        {activity.icon}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-bold text-slate-200 truncate">
+                          {activity.text}
+                        </p>
+                        <p className="text-[10px] text-slate-450 font-bold uppercase tracking-wider mt-0.5">{activity.time}</p>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
 

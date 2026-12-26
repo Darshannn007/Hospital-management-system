@@ -1,5 +1,5 @@
 /* eslint-disable no-unused-vars */
-import { memo, useMemo, useState } from "react";
+import { memo, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { logout } from "../features/authSlice";
@@ -11,17 +11,67 @@ import {
   IconCalendar,
   IconStethoscope,
   IconLogout,
-  IconChevronRight,
+  IconArrowUpRight,
   IconFileInvoice,
   IconMedicineSyrup,
 } from "@tabler/icons-react";
 import { motion, AnimatePresence } from "framer-motion";
+
+function OrbitLogoMark({ className = "w-8 h-8" }) {
+  return (
+    <svg
+      viewBox="0 0 40 40"
+      fill="none"
+      className={className}
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <ellipse
+        cx="20"
+        cy="20"
+        rx="16"
+        ry="7"
+        stroke="currentColor"
+        strokeWidth="1.3"
+      />
+      <ellipse
+        cx="20"
+        cy="20"
+        rx="16"
+        ry="7"
+        transform="rotate(60 20 20)"
+        stroke="currentColor"
+        strokeWidth="1.3"
+      />
+      <ellipse
+        cx="20"
+        cy="20"
+        rx="16"
+        ry="7"
+        transform="rotate(-60 20 20)"
+        stroke="currentColor"
+        strokeWidth="1.3"
+      />
+      <circle cx="20" cy="20" r="2.2" fill="#cf8a70" />
+    </svg>
+  );
+}
 
 function Sidebar({ onClose }) {
   const { role, user } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [showProfile, setShowProfile] = useState(false);
+
+  const displayName = user?.email
+    ? user.email.split("@")[0].replace(/[._-]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
+    : role || "User";
+
+  const accessLabel =
+    role === "ADMIN"
+      ? "Full Administrator Access"
+      : role === "DOCTOR"
+      ? "Doctor Portal Access"
+      : "Patient Portal Access";
 
   const handleLogout = () => {
     dispatch(logout());
@@ -34,36 +84,34 @@ function Sidebar({ onClose }) {
       to={to}
       onClick={onClose}
       className={({ isActive }) =>
-        `group relative flex items-center gap-3.5 px-4.5 py-3 rounded-xl transition-all duration-350 border ${
+        `group relative flex items-center gap-3 px-4 py-2.5 rounded-full transition-all duration-300 border ${
           isActive
-            ? "active-nav-outline text-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.12)]"
-            : "border-transparent text-slate-400 hover:text-slate-100 hover:bg-white/5"
+            ? "active-nav-outline"
+            : "border-transparent text-[#3d3035] dark:text-[#b7a8a1] hover:text-[#2b2026] dark:hover:text-[#f5ede8] hover:bg-[#f7f2ee]/65 dark:hover:bg-white/6"
         }`
       }
     >
       {({ isActive }) => (
         <>
-          <div
-            className={`transition-colors ${
+          <Icon
+            size={17}
+            stroke={1.6}
+            className={`transition-colors shrink-0 ${
               isActive
-                ? "text-cyan-400 animate-pulse"
-                : "text-slate-400 group-hover:text-slate-100"
+                ? ""
+                : "text-[#7c5265]/80 dark:text-[#e6b39d]/80 group-hover:text-[#2b2026] dark:group-hover:text-[#f5ede8]"
             }`}
-          >
-            <Icon size={18} />
-          </div>
-
-          <span className="font-bold text-xs tracking-wider uppercase">
+          />
+          <span className="font-medium text-[12px] tracking-[0.02em] truncate">
             {label}
           </span>
-
           {isActive && (
             <motion.div
               layoutId="sidebarActiveIndicator"
-              className="ml-auto text-cyan-400"
-              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              className="ml-auto shrink-0"
+              transition={{ type: "spring", stiffness: 320, damping: 30 }}
             >
-              <IconChevronRight size={14} className="stroke-3"/>
+              <IconArrowUpRight size={14} stroke={2} />
             </motion.div>
           )}
         </>
@@ -72,54 +120,50 @@ function Sidebar({ onClose }) {
   );
 
   return (
-    <div className="relative w-75 h-screen glass-sidebar text-slate-200 flex flex-col p-5 shadow-2xl overflow-hidden select-none shrink-0 z-30">
-      
-      {/* Dynamic backdrop glows peaking through the glass sidebar */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-20">
-        <div className="absolute -top-12 -left-12 w-48 h-48 bg-cyan-500 rounded-full blur-3xl" />
-        <div className="absolute bottom-20 -right-12 w-36 h-36 bg-teal-500 rounded-full blur-3xl" />
+    <div className="relative w-[264px] h-screen glass-sidebar flex flex-col p-5 overflow-hidden select-none shrink-0 z-30">
+      {/* Subtle ceramic blush highlight */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-16 -left-16 w-52 h-52 bg-[#f5e1e3]/50 dark:bg-[#dfb4a2]/5 rounded-full blur-3xl" />
+        <div className="absolute bottom-14 -right-12 w-40 h-40 bg-[#e6b39d]/30 dark:bg-[#7c5265]/6 rounded-full blur-3xl" />
       </div>
 
-      {/* Sidebar Content */}
+      {/* Content */}
       <div className="relative z-10 flex flex-col flex-1 min-h-0">
-        {/* Header Branding */}
-        <div className="mb-6 pt-1">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 border border-cyan-500/30 rounded-xl flex items-center justify-center shadow-lg shadow-cyan-500/10">
-              <span className="text-xl">🏥</span>
+        {/* Brand Header (Echoes OTHERSPACE geometric mark) */}
+        <div className="mb-7 pt-1">
+          <div className="flex items-center gap-3 mb-5 px-1">
+            <div className="text-[#2b2026] dark:text-[#f5ede8]">
+              <OrbitLogoMark className="w-8 h-8" />
             </div>
             <div>
-              <h2 className="text-sm font-black tracking-widest uppercase teal-gradient-text">
-                HMS
-              </h2>
-              <p className="text-[9px] text-cyan-400 font-bold uppercase tracking-widest mt-0.5">
-                Hospital Management System
+              <div className="flex items-start gap-0.5">
+                <h2 className="text-[15px] font-bold tracking-[0.14em] uppercase text-[#2b2026] dark:text-[#f5ede8] leading-none">
+                  HMS
+                </h2>
+                <span className="text-[8px] font-semibold text-[#7c5265] dark:text-[#e6b39d] -mt-0.5">
+                  ®
+                </span>
+              </div>
+              <p className="text-[9px] text-[#7e6f68] dark:text-[#a3928b] font-medium uppercase tracking-[0.16em] mt-1">
+                Healthcare Studio
               </p>
             </div>
           </div>
-          <div className="h-px bg-white/10" />
+          <div className="h-px bg-[#2b2026]/10 dark:bg-[#f5ede8]/10" />
         </div>
 
-        <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-3.5 px-2.5 font-bold">
-          Navigation
-        </p>
+        <p className="editorial-kicker mb-3 px-3">01 / Navigation</p>
 
-        {/* Navigation items list */}
-        <nav className="space-y-1.5 flex-1 pr-1 overflow-y-auto sidebar-scrollbar">
-          
-          <NavItem
-            to="/dashboard"
-            icon={IconLayoutDashboard}
-            label="Dashboard"
-          />
+        {/* Nav List */}
+        <nav className="space-y-1 flex-1 pr-0.5 overflow-y-auto sidebar-scrollbar">
+          <NavItem to="/dashboard" icon={IconLayoutDashboard} label="Dashboard" />
 
-          {/* ADMIN */}
           {role === "ADMIN" && (
             <>
               <NavItem
                 to="/availability"
                 icon={IconStethoscopeOff}
-                label="Doc Availability"
+                label="Doctor Availability"
               />
               <NavItem
                 to="/patients"
@@ -144,10 +188,9 @@ function Sidebar({ onClose }) {
             </>
           )}
 
-          {/* PATIENT */}
           {role === "PATIENT" && (
             <>
-            <NavItem
+              <NavItem
                 to="/appointments"
                 icon={IconCalendar}
                 label="My Bookings"
@@ -165,7 +208,6 @@ function Sidebar({ onClose }) {
             </>
           )}
 
-          {/* DOCTOR */}
           {role === "DOCTOR" && (
             <NavItem
               to="/appointments"
@@ -174,7 +216,6 @@ function Sidebar({ onClose }) {
             />
           )}
 
-          {/* Common fallback */}
           {role !== "PATIENT" && (
             <NavItem
               to="/appointments"
@@ -182,99 +223,101 @@ function Sidebar({ onClose }) {
               label="Appointments"
             />
           )}
-
         </nav>
       </div>
 
-      {/* User Section at bottom */}
-      <div className="relative z-10 pt-4 border-t border-white/10">
-        
-        {/* Clickable Profile Card */}
+      {/* Bottom Profile & Logout */}
+      <div className="relative z-10 pt-4 border-t border-[#2b2026]/10 dark:border-[#f5ede8]/10 space-y-2">
         <motion.button
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
+          whileHover={{ scale: 1.015 }}
+          whileTap={{ scale: 0.985 }}
           onClick={() => setShowProfile(true)}
-          className="w-full bg-white/5 border border-white/5 rounded-2xl p-3.5 mb-3.5 cursor-pointer text-left block"
+          className="w-full bg-[#f7f2ee]/75 dark:bg-white/5 border border-[#2b2026]/10 dark:border-[#f5ede8]/10 rounded-2xl p-3 cursor-pointer text-left transition-colors hover:bg-[#f7f2ee] dark:hover:bg-white/10"
         >
           <div className="flex items-center gap-3">
             <div className="relative shrink-0">
-              <div className="w-8 h-8 rounded-lg border border-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold text-xs bg-cyan-950/20 shadow-sm">
-                <IconUser size={15} />
+              <div className="w-9 h-9 rounded-full bg-linear-to-br from-[#f1dbdd] to-[#e6b39d] text-[#2b2026] flex items-center justify-center shadow-xs">
+                <IconUser size={16} />
               </div>
-              <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-cyan-400 rounded-full border-2 border-slate-950 shadow-[0_0_8px_rgba(6,182,212,0.6)] animate-pulse" />
+              <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-[#5d7a67] rounded-full border-2 border-[#f7f2ee] dark:border-[#261d21]" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-bold text-slate-100 truncate">Darshan</p>
-              <p className="text-[9px] text-cyan-400 font-bold uppercase tracking-wider mt-0.5">{role}</p>
+              <p className="text-xs font-semibold text-[#2b2026] dark:text-[#f5ede8] truncate">
+                {displayName}
+              </p>
+              <p className="text-[9px] text-[#7c5265] dark:text-[#e6b39d] font-semibold uppercase tracking-[0.16em] mt-0.5">
+                {role}
+              </p>
             </div>
           </div>
         </motion.button>
 
-        {/* Logout trigger */}
         <button
           onClick={handleLogout}
-          className="w-full flex items-center gap-3 px-4.5 py-3 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-all duration-300 group border border-transparent"
+          className="w-full flex items-center gap-2.5 px-4 py-2.5 rounded-full text-[#5c4f4a] dark:text-[#b7a8a1] hover:text-[#9e434a] dark:hover:text-[#f3bcc0] hover:bg-[#f1dbdd]/55 dark:hover:bg-rose-500/10 transition-all duration-250 group"
         >
-          <IconLogout size={16} className="text-slate-400 group-hover:text-rose-400 transition-colors" />
-          <span className="font-bold text-xs tracking-wider uppercase">Logout Session</span>
+          <IconLogout size={16} stroke={1.6} />
+          <span className="font-medium text-xs tracking-wide">Sign Out</span>
         </button>
-
       </div>
 
-      {/* Glassmorphic User Profile Modal */}
+      {/* Profile Modal */}
       <AnimatePresence>
         {showProfile && (
-          <div 
-            className="fixed inset-0 bg-slate-955/60 backdrop-blur-md flex items-center justify-center z-50 p-4"
+          <div
+            className="fixed inset-0 bg-[#2b2026]/45 backdrop-blur-md flex items-center justify-center z-50 p-4"
             onClick={() => setShowProfile(false)}
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.2 }}
-              className="glass-card rounded-3xl w-full max-w-sm p-6 border border-white/10 text-slate-200"
+              initial={{ opacity: 0, scale: 0.95, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+              transition={{ duration: 0.22 }}
+              className="glass-card rounded-[28px] w-full max-w-sm p-7"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Modal Header */}
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 border border-cyan-500/20 rounded-xl flex items-center justify-center bg-cyan-950/10 text-cyan-400 font-bold text-lg shadow-sm">
-                  👤
+              <div className="flex items-center gap-3.5 mb-6">
+                <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-linear-to-br from-[#f1dbdd] to-[#e6b39d] text-[#2b2026] shadow-sm">
+                  <IconUser size={22} />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-white uppercase tracking-wider">User Profile</h2>
-                  <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-0.5">HMS Registry ID</p>
+                  <p className="editorial-kicker">HMS Registry ID</p>
+                  <h2 className="text-lg font-semibold text-[#2b2026] dark:text-[#f5ede8]">
+                    User Profile
+                  </h2>
                 </div>
               </div>
 
-              {/* Profile Info */}
               <div className="space-y-4 text-xs">
-                <div className="border-b border-white/5 pb-2.5">
-                  <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest block">Account Name</span>
-                  <span className="font-extrabold text-white text-sm mt-0.5 block">Darshan</span>
+                <div className="border-b hms-divider pb-3">
+                  <span className="editorial-kicker block">Account Name</span>
+                  <span className="font-semibold text-[#2b2026] dark:text-[#f5ede8] text-sm mt-1 block">
+                    {displayName}
+                  </span>
                 </div>
-                <div className="border-b border-white/5 pb-2.5">
-                  <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest block">Email Address</span>
-                  <span className="font-extrabold text-slate-300 text-xs mt-0.5 block">{user?.email || "admin@gmail.com"}</span>
+                <div className="border-b hms-divider pb-3">
+                  <span className="editorial-kicker block">Email Address</span>
+                  <span className="font-medium text-[#5c4f4a] dark:text-[#cbbcb5] text-xs mt-1 block">
+                    {user?.email || "Not available"}
+                  </span>
                 </div>
-                <div className="border-b border-white/5 pb-2.5">
-                  <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest block">Assigned Role</span>
-                  <span className="font-bold text-cyan-400 text-[10px] uppercase tracking-wider mt-0.5 inline-block px-2 py-0.5 rounded bg-cyan-950/20 border border-cyan-500/20">
+                <div className="border-b hms-divider pb-3">
+                  <span className="editorial-kicker block">Assigned Role</span>
+                  <span className="font-semibold text-[#7c5265] dark:text-[#e6b39d] text-[10px] uppercase tracking-[0.16em] mt-1.5 inline-block px-3 py-1 rounded-full bg-[#f1dbdd]/70 dark:bg-[#e6b39d]/15 border border-[#7c5265]/20">
                     {role}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest block">Permissions Status</span>
-                  <span className="font-bold text-emerald-450 text-[10px] uppercase tracking-wider mt-0.5 inline-block px-2 py-0.5 rounded bg-emerald-950/20 border border-emerald-500/20">
-                    Full Administrator Access
+                  <span className="editorial-kicker block">Access Status</span>
+                  <span className="font-semibold text-[#3f634b] dark:text-[#b5dbc1] text-[10px] uppercase tracking-[0.14em] mt-1.5 inline-block px-3 py-1 rounded-full bg-emerald-500/10 border">
+                    {accessLabel}
                   </span>
                 </div>
               </div>
 
-              {/* Close Button */}
               <button
                 onClick={() => setShowProfile(false)}
-                className="w-full mt-6 btn-teal-outline py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider"
+                className="w-full mt-7 btn-soma-primary py-3 rounded-full font-semibold text-xs tracking-wide"
               >
                 Close Profile
               </button>
@@ -282,7 +325,6 @@ function Sidebar({ onClose }) {
           </div>
         )}
       </AnimatePresence>
-
     </div>
   );
 }

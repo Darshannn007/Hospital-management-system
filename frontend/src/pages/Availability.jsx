@@ -4,6 +4,7 @@ import { createSlot } from "../services/availabilityService";
 import { toast } from "react-hot-toast";
 import { motion } from "framer-motion";
 import { IconCalendarPlus, IconClock, IconUserCheck } from "@tabler/icons-react";
+import CustomSelect from "../components/CustomSelect";
 
 function AdminAvailability() {
   const [doctors, setDoctors] = useState([]);
@@ -112,7 +113,7 @@ function AdminAvailability() {
       >
         <motion.div
           variants={itemVariants}
-          className="glass-card p-6 rounded-3xl border border-white/10"
+          className="glass-card p-6 rounded-3xl border border-white/10 relative z-20"
         >
           <div className="flex items-center gap-3 mb-6">
             <div className="w-8 h-8 rounded-lg border border-cyan-500/20 text-cyan-400 flex items-center justify-center bg-cyan-950/10">
@@ -130,19 +131,17 @@ function AdminAvailability() {
               <label className="text-[10px] font-bold text-slate-450 uppercase tracking-widest block mb-1.5">
                 Select Doctor
               </label>
-              <select
-                name="doctorId"
+              <CustomSelect
                 value={formData.doctorId}
-                onChange={handleChange}
-                className="w-full px-4 py-3.5 bg-slate-900/80 border border-white/12 rounded-xl text-xs outline-none text-slate-200 cursor-pointer focus:border-cyan-500"
-              >
-                <option value="" className="bg-slate-900 text-slate-400">Choose a doctor...</option>
-                {doctors.map((d) => (
-                  <option key={d.id} value={d.id} className="bg-slate-900 text-slate-200">
-                    {d.name}
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => setFormData({ ...formData, doctorId: val })}
+                placeholder="Choose a doctor..."
+                emptyMessage="No doctors found in database yet"
+                options={doctors.map((d) => ({
+                  value: d.id,
+                  label: d.name,
+                  sublabel: d.specialization || undefined,
+                }))}
+              />
             </div>
 
             {/* Date Input */}
@@ -155,7 +154,14 @@ function AdminAvailability() {
                 name="date"
                 value={formData.date}
                 onChange={handleChange}
-                className="w-full px-4 py-3.5 bg-slate-900/80 border border-white/12 rounded-xl text-xs outline-none text-slate-200 cursor-pointer focus:border-cyan-500"
+                onClick={(e) => {
+                  try {
+                    e.currentTarget.showPicker?.();
+                  } catch {
+                    // Fallback for browsers that restrict showPicker()
+                  }
+                }}
+                className="w-full px-4 py-3.5 rounded-2xl text-xs font-medium outline-none cursor-pointer"
               />
             </div>
 

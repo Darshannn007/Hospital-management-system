@@ -10,6 +10,7 @@ import { useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
 import { getSlots, bookSlot } from "../services/availabilityService";
+import CustomSelect from "../components/CustomSelect";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   IconCalendar,
@@ -280,27 +281,21 @@ function Appointments() {
             </div>
 
             {/* Doctor Select */}
-            <div>
+            <div className="relative z-30">
               <label className="text-[10px] font-bold text-slate-455 uppercase tracking-widest block mb-1.5">Select Doctor</label>
-              <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-455">
-                  <IconStethoscope size={18} />
-                </span>
-                <select
-                  name="doctorId"
-                  value={formData.doctorId}
-                  onChange={handleChange}
-                  className="w-full pl-12 pr-4 py-3.5 bg-slate-900/80 border border-white/12 rounded-xl text-xs outline-none text-slate-200 cursor-pointer focus:border-cyan-500"
-                  required
-                >
-                  <option value="" className="bg-slate-900 text-slate-400">Choose a doctor...</option>
-                  {doctors.map((d) => (
-                    <option key={d.id} value={d.id} className="bg-slate-900 text-slate-200">
-                      Dr. {d.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <CustomSelect
+                value={formData.doctorId}
+                onChange={(val) =>
+                  setFormData((prev) => ({ ...prev, doctorId: val }))
+                }
+                placeholder="Choose a doctor..."
+                emptyMessage="No doctors found in database yet"
+                options={doctors.map((d) => ({
+                  value: d.id,
+                  label: `Dr. ${d.name}`,
+                  sublabel: d.specialization || undefined,
+                }))}
+              />
             </div>
 
             {/* Date */}
@@ -315,7 +310,14 @@ function Appointments() {
                   name="date"
                   value={formData.date}
                   onChange={handleChange}
-                  className="w-full pl-12 pr-4 py-3.5 bg-slate-900/80 border border-white/12 rounded-xl text-xs outline-none text-slate-200 cursor-pointer focus:border-cyan-500"
+                  onClick={(e) => {
+                    try {
+                      e.currentTarget.showPicker?.();
+                    } catch {
+                      // Fallback for browsers that restrict showPicker()
+                    }
+                  }}
+                  className="w-full pl-12 pr-4 py-3.5 rounded-2xl text-xs font-medium outline-none cursor-pointer"
                   required
                 />
               </div>
