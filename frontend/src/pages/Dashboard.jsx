@@ -127,6 +127,7 @@ function Dashboard() {
     rejected: 0,
   });
   const [recentActivities, setRecentActivities] = useState([]);
+  const [doctorWorkload, setDoctorWorkload] = useState({ labels: [], counts: [] });
 
   const [patientStats, setPatientStats] = useState({
     totalBranches: branchTemplates.length,
@@ -200,6 +201,24 @@ function Dashboard() {
           };
         });
       setRecentActivities(latestActivities);
+
+      // Group real appointments by doctor for the Doctor Workload bar chart
+      const doctorCountMap = {};
+      appointments.forEach((a) => {
+        const rawName = (a.doctorName || a.doctor?.name || "Unassigned").trim();
+        doctorCountMap[rawName] = (doctorCountMap[rawName] || 0) + 1;
+      });
+      const topDoctors = Object.entries(doctorCountMap)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 6);
+      setDoctorWorkload({
+        labels: topDoctors.map(([name]) => {
+          const clean = name.replace(/^Dr\.?\s+/i, "").trim();
+          const parts = clean.split(/\s+/);
+          return parts.length > 1 ? `Dr. ${parts[parts.length - 1]}` : name;
+        }),
+        counts: topDoctors.map(([, count]) => count),
+      });
     } catch (err) {
       console.log(err);
       toast.error("Failed to load dashboard metrics");
@@ -309,26 +328,31 @@ function Dashboard() {
     ? ["#e6b39d", "#b5dbc1", "#d99aa0"]
     : ["#cf8a70", "#5d7a67", "#7c5265"];
 
+  const barPalette = themeMode === "dark"
+    ? ["#e6b39d", "#b5dbc1", "#d99aa0", "#c9a896", "#8fae9b", "#a97d8e"]
+    : ["#cf8a70", "#5d7a67", "#7c5265", "#b56d54", "#4f6d59", "#6a4254"];
+
   const barOptions = {
     chart: {
-      id: "appointments-bar",
+      id: "doctor-workload-bar",
       toolbar: { show: false },
       background: "transparent",
     },
     xaxis: {
-      categories: ["Pending", "Approved", "Rejected"],
-      labels: { style: { colors: themeMode === "dark" ? "#cbbcb5" : "#5c4f4a", fontFamily: "Plus Jakarta Sans", fontWeight: 600 } },
+      categories: doctorWorkload.labels.length ? doctorWorkload.labels : ["No Data"],
+      labels: { style: { colors: themeMode === "dark" ? "#cbbcb5" : "#5c4f4a", fontFamily: "Plus Jakarta Sans", fontWeight: 600, fontSize: "11px" } },
       axisBorder: { show: false },
       axisTicks: { show: false }
     },
     yaxis: {
+      decimalsInFloat: 0,
       labels: { style: { colors: themeMode === "dark" ? "#cbbcb5" : "#5c4f4a", fontFamily: "Plus Jakarta Sans" } },
     },
     grid: {
       borderColor: themeMode === "dark" ? "rgba(245, 237, 232, 0.08)" : "rgba(43, 32, 38, 0.08)",
       strokeDashArray: 4,
     },
-    colors: chartColors,
+    colors: barPalette,
     fill: {
       type: "gradient",
       gradient: {
@@ -336,8 +360,8 @@ function Dashboard() {
         type: "vertical",
         shadeIntensity: 0.3,
         gradientToColors: themeMode === "dark"
-          ? ["#c9856b", "#7ea18a", "#b06e76"]
-          : ["#b56d54", "#3f5e4a", "#523542"],
+          ? ["#c9856b", "#7ea18a", "#b06e76", "#a8816c", "#6c8b78", "#885d6f"]
+          : ["#b56d54", "#3f5e4a", "#523542", "#92523d", "#3a5543", "#4c2c3a"],
         inverseColors: false,
         opacityFrom: 0.92,
         opacityTo: 0.62,
@@ -347,7 +371,7 @@ function Dashboard() {
     plotOptions: {
       bar: {
         borderRadius: 10,
-        columnWidth: "42%",
+        columnWidth: "46%",
         distributed: true,
       },
     },
@@ -359,7 +383,7 @@ function Dashboard() {
   const barSeries = [
     {
       name: "Appointments",
-      data: [stats.pending, stats.approved, stats.rejected],
+      data: doctorWorkload.counts.length ? doctorWorkload.counts : [0],
     },
   ];
 
@@ -802,15 +826,15 @@ function Dashboard() {
           {/* Charts Row */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             
-            {/* Appointments Bar Chart */}
+            {/* Doctor Workload Bar Chart */}
             <div className="glass-card p-6 rounded-3xl space-y-6">
               <div className="flex justify-between items-center">
                 <div>
-                  <h3 className="font-bold text-white text-sm uppercase tracking-wider">Appointment Bookings</h3>
-                  <p className="text-[9px] text-slate-500 font-black uppercase tracking-widest">Category Metrics</p>
+                  <h3 className="font-bold text-white text-sm uppercase tracking-wider">Doctor Workload</h3>
+                  <p className="text-[9px] text-slate-500 font-black uppercase tracking-widest">Appointments per Doctor</p>
                 </div>
                 <span className="text-[10px] font-black text-cyan-400 bg-cyan-950/20 border border-cyan-500/20 px-3 py-1 rounded-full uppercase tracking-widest">
-                  Monthly Log
+                  Top 6 Doctors
                 </span>
               </div>
               <div className="pt-2">
