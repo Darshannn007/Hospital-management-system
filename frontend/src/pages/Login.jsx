@@ -6,7 +6,12 @@ import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "react-hot-toast";
 import { login, warmupBackend } from "../services/authServices";
-import { IconArrowUpRight, IconLock, IconMail, IconShieldCheck } from "@tabler/icons-react";
+import {
+  IconArrowUpRight,
+  IconLock,
+  IconMail,
+  IconShieldCheck,
+} from "@tabler/icons-react";
 
 function OrbitLogoMark({ className = "w-7 h-7" }) {
   return (
@@ -40,60 +45,91 @@ function OrbitLogoMark({ className = "w-7 h-7" }) {
   );
 }
 
-/* Pure CSS 3D Ceramic & Copper Sculptural Stack inspired by the SOMA reference */
-function CeramicSculpture() {
+/* Large themed HMS Orbit Emblem for the center hero slot */
+function OrbitEmblemHero() {
   return (
-    <div className="relative w-72 h-64 mx-auto flex flex-col items-center justify-end pointer-events-none select-none">
-      {/* Ambient copper glow behind the stack */}
-      <div className="absolute top-6 w-52 h-44 rounded-full bg-[#e6b39d]/35 blur-3xl" />
+    <div className="relative w-70 h-70 flex items-center justify-center pointer-events-none select-none">
+      {/* Ambient blush & copper glow */}
+      <div className="absolute w-56 h-56 rounded-full bg-[#e6b39d]/30 blur-3xl" />
+      <div className="absolute w-44 h-44 rounded-full bg-[#f1dbdd]/45 blur-2xl" />
 
-      {/* Stacked Glass/Ceramic Slabs */}
-      <div className="relative w-44 h-48 z-10 flex items-center justify-center">
-        {/* Bottom Porcelain Slab */}
-        <motion.div
-          animate={{ y: [0, -3, 0] }}
-          transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute bottom-0 w-36 h-32 rounded-[26px] border border-white/60 shadow-[0_18px_36px_-14px_rgba(62,40,34,0.3)]"
-          style={{
-            background: "linear-gradient(155deg, rgba(255,252,249,0.96) 0%, rgba(235,227,221,0.88) 100%)",
-            transform: "rotate(-6deg) translate(-8px, 6px)",
-          }}
-        />
-        {/* Middle Glowing Copper Glass Slab */}
-        <motion.div
-          animate={{ y: [0, -6, 0] }}
-          transition={{ duration: 5.8, repeat: Infinity, ease: "easeInOut", delay: 0.4 }}
-          className="absolute bottom-6 w-36 h-32 rounded-[26px] border border-[#f5d3c2]/70 shadow-[0_22px_40px_-14px_rgba(168,92,64,0.38),inset_0_2px_10px_rgba(255,244,238,0.65)]"
-          style={{
-            background:
-              "linear-gradient(145deg, rgba(246,210,192,0.82) 0%, rgba(214,142,114,0.82) 55%, rgba(182,110,84,0.85) 100%)",
-            transform: "rotate(5deg) translate(2px, 0px)",
-            backdropFilter: "blur(10px)",
-          }}
-        />
-        {/* Top Frosted Petal Blush Glass Slab */}
-        <motion.div
-          animate={{ y: [0, -9, 0] }}
-          transition={{ duration: 6.8, repeat: Infinity, ease: "easeInOut", delay: 0.8 }}
-          className="absolute top-0 w-38 h-32 rounded-[28px] border border-white/75 shadow-[0_24px_45px_-16px_rgba(124,82,101,0.28),inset_0_2px_12px_rgba(255,255,255,0.7)]"
-          style={{
-            background:
-              "linear-gradient(160deg, rgba(252,238,240,0.82) 0%, rgba(241,211,215,0.72) 60%, rgba(226,182,188,0.68) 100%)",
-            transform: "rotate(-7deg) translate(10px, -2px)",
-            backdropFilter: "blur(14px)",
-          }}
-        />
-      </div>
+      {/* Subtle ceramic circular framing ring */}
+      <div
+        className="absolute w-54 h-54 rounded-full border border-[#2b2026]/10 shadow-[inset_0_1px_18px_rgba(255,255,255,0.55),0_20px_50px_-24px_rgba(43,32,38,0.22)]"
+        style={{
+          background:
+            "radial-gradient(circle at 35% 30%, rgba(252,247,244,0.62) 0%, rgba(241,219,221,0.26) 55%, rgba(214,203,195,0.12) 100%)",
+          backdropFilter: "blur(10px)",
+        }}
+      />
 
-      {/* Rich Walnut Podium Base */}
-      <div className="relative z-0 -mt-5 flex flex-col items-center">
-        <div
-          className="w-60 h-11 rounded-[50%] border border-[#6e554a]/40 shadow-[0_22px_36px_-12px_rgba(43,32,38,0.55)]"
-          style={{
-            background: "linear-gradient(180deg, #624b41 0%, #4b3830 55%, #3a2a23 100%)",
-          }}
-        />
-      </div>
+      {/* Slowly rotating oversized OrbitLogoMark in login theme colors */}
+      <motion.div
+        animate={{ rotate: 360 }}
+        transition={{ duration: 48, repeat: Infinity, ease: "linear" }}
+        className="relative z-10 w-52 h-52 flex items-center justify-center"
+      >
+        <svg
+          viewBox="0 0 120 120"
+          fill="none"
+          className="w-full h-full drop-shadow-[0_8px_18px_rgba(43,32,38,0.12)]"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <linearGradient id="hmsOrbitEspresso" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#2b2026" stopOpacity="0.92" />
+              <stop offset="100%" stopColor="#5c4f4a" stopOpacity="0.72" />
+            </linearGradient>
+            <linearGradient id="hmsOrbitPlum" x1="120" y1="0" x2="0" y2="120" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#7c5265" stopOpacity="0.88" />
+              <stop offset="100%" stopColor="#b5838d" stopOpacity="0.62" />
+            </linearGradient>
+            <linearGradient id="hmsOrbitCopper" x1="60" y1="0" x2="60" y2="120" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#cf8a70" stopOpacity="0.95" />
+              <stop offset="100%" stopColor="#e6b39d" stopOpacity="0.72" />
+            </linearGradient>
+          </defs>
+
+          <ellipse
+            cx="60"
+            cy="60"
+            rx="48"
+            ry="21"
+            stroke="url(#hmsOrbitEspresso)"
+            strokeWidth="2.6"
+          />
+          <ellipse
+            cx="60"
+            cy="60"
+            rx="48"
+            ry="21"
+            transform="rotate(60 60 60)"
+            stroke="url(#hmsOrbitPlum)"
+            strokeWidth="2.6"
+          />
+          <ellipse
+            cx="60"
+            cy="60"
+            rx="48"
+            ry="21"
+            transform="rotate(-60 60 60)"
+            stroke="url(#hmsOrbitCopper)"
+            strokeWidth="2.6"
+          />
+
+          {/* Orbit nodes */}
+          <circle cx="108" cy="60" r="3" fill="#2b2026" opacity="0.75" />
+          <circle cx="36" cy="18.4" r="3" fill="#7c5265" opacity="0.85" />
+          <circle cx="36" cy="101.6" r="3" fill="#cf8a70" opacity="0.9" />
+        </svg>
+      </motion.div>
+
+      {/* Pulsing copper core centered on top */}
+      <motion.div
+        animate={{ scale: [1, 1.18, 1], opacity: [0.85, 1, 0.85] }}
+        transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute z-20 w-4 h-4 rounded-full bg-[#cf8a70] shadow-[0_0_0_7px_rgba(207,138,112,0.22),0_0_20px_rgba(207,138,112,0.45)]"
+      />
     </div>
   );
 }
@@ -238,22 +274,21 @@ function Login() {
         </button>
       </header>
 
-      {/* Sub-header micro labels */}
+      {/* Sub-header micro label */}
       <div className="relative z-20 px-6 sm:px-10 lg:px-14 pt-5 flex items-center justify-between">
-        <span className="editorial-kicker">01 / Healthcare Management System</span>
-        <span className="editorial-kicker">01 — 02</span>
+        <span className="editorial-kicker">Healthcare Management System</span>
       </div>
 
       {/* Main Split Content */}
-      <main className="relative z-10 flex-1 w-full max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-8 lg:py-4 flex flex-col lg:flex-row items-center justify-between gap-10 lg:gap-8">
+      <main className="relative z-10 flex-1 w-full max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-14 py-8 lg:py-4 flex flex-col lg:flex-row items-center justify-between gap-10 lg:gap-8">
         {/* LEFT — Editorial Hero & Ceramic Centerpiece */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-          className="hidden lg:flex flex-1 items-center justify-between gap-6 pr-4"
+          className="hidden lg:flex flex-1 items-center justify-start gap-0 xl:gap-0 pr-0"
         >
-          <div className="max-w-sm space-y-5">
+          <div className="w-fit max-w-[310px] space-y-5">
             <p className="editorial-kicker text-[#5c4f4a]">
               Feel something calmer in care.
             </p>
@@ -275,23 +310,11 @@ function Login() {
               <p>Role-based clinical access / Smart appointments</p>
               <p>Pharmacy stocks / Automated digital billing</p>
             </div>
-
-            <div className="pt-4 flex items-center gap-3">
-              <span className="w-10 h-10 rounded-full border border-[#2b2026]/25 flex items-center justify-center text-[#2b2026]">
-                <IconArrowUpRight size={16} stroke={1.6} />
-              </span>
-              <span className="text-xs font-medium text-[#2b2026]">
-                Secure portal access
-              </span>
-            </div>
           </div>
 
-          {/* Center Ceramic Stack Sculpture */}
-          <div className="hidden xl:flex flex-col items-center">
-            <CeramicSculpture />
-            <p className="editorial-kicker mt-6 text-[#6d5d57]">
-              FIG. 01 — Balance / Care & Precision
-            </p>
+          {/* Center HMS Orbit Emblem */}
+          <div className="hidden xl:flex flex-col items-center -ml-10 -mt-12">
+            <OrbitEmblemHero />
           </div>
         </motion.div>
 
@@ -425,8 +448,7 @@ function Login() {
       </main>
 
       {/* Bottom Micro Footer */}
-      <footer className="relative z-10 px-6 sm:px-10 lg:px-14 pb-5 pt-2 flex items-center justify-between text-[#6d5d57]">
-        <span className="editorial-kicker">Edition 2026 / HMS</span>
+      <footer className="relative z-10 px-6 sm:px-10 lg:px-14 pb-5 pt-2 flex items-center justify-end text-[#6d5d57]">
         <span className="editorial-kicker hidden sm:inline">Encrypted • Role-Based • Real-Time</span>
       </footer>
     </div>

@@ -157,8 +157,7 @@ function Register() {
       </header>
 
       <div className="relative z-20 px-6 sm:px-10 lg:px-14 pt-5 flex items-center justify-between">
-        <span className="editorial-kicker">02 / Create Portal Account</span>
-        <span className="editorial-kicker">02 — 02</span>
+        <span className="editorial-kicker">Create Portal Account</span>
       </div>
 
       {/* Main Split Content */}
