@@ -48,14 +48,14 @@ function OrbitLogoMark({ className = "w-7 h-7" }) {
 /* Large themed HMS Orbit Emblem for the center hero slot */
 function OrbitEmblemHero() {
   return (
-    <div className="relative w-70 h-70 flex items-center justify-center pointer-events-none select-none">
+    <div className="relative w-56 h-56 flex items-center justify-center pointer-events-none select-none">
       {/* Ambient blush & copper glow */}
-      <div className="absolute w-56 h-56 rounded-full bg-[#e6b39d]/30 blur-3xl" />
-      <div className="absolute w-44 h-44 rounded-full bg-[#f1dbdd]/45 blur-2xl" />
+      <div className="absolute w-44 h-44 rounded-full bg-[#e6b39d]/30 blur-3xl" />
+      <div className="absolute w-36 h-36 rounded-full bg-[#f1dbdd]/45 blur-2xl" />
 
       {/* Subtle ceramic circular framing ring */}
       <div
-        className="absolute w-54 h-54 rounded-full border border-[#2b2026]/10 shadow-[inset_0_1px_18px_rgba(255,255,255,0.55),0_20px_50px_-24px_rgba(43,32,38,0.22)]"
+        className="absolute w-44 h-44 rounded-full border border-[#2b2026]/10 shadow-[inset_0_1px_18px_rgba(255,255,255,0.55),0_20px_50px_-24px_rgba(43,32,38,0.22)]"
         style={{
           background:
             "radial-gradient(circle at 35% 30%, rgba(252,247,244,0.62) 0%, rgba(241,219,221,0.26) 55%, rgba(214,203,195,0.12) 100%)",
@@ -67,7 +67,7 @@ function OrbitEmblemHero() {
       <motion.div
         animate={{ rotate: 360 }}
         transition={{ duration: 48, repeat: Infinity, ease: "linear" }}
-        className="relative z-10 w-52 h-52 flex items-center justify-center"
+        className="relative z-10 w-40 h-40 flex items-center justify-center"
       >
         <svg
           viewBox="0 0 120 120"

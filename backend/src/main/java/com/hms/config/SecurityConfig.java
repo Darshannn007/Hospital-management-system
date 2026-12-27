@@ -46,7 +46,7 @@ public class SecurityConfig {
 
         config.setAllowedOrigins(List.of(
                 "http://localhost:5173",
-                "https://hospital-management-system-0frk.onrender.com"
+                "https://hms-darshan.vercel.app"
         ));
 
         config.addAllowedHeader("*");
