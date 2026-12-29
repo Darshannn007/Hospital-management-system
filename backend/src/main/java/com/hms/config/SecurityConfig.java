@@ -46,7 +46,8 @@ public class SecurityConfig {
 
         config.setAllowedOrigins(List.of(
                 "http://localhost:5173",
-                "https://hms-darshan.vercel.app"
+                "https://hms-darshan.vercel.app",
+                "https://apdims.vercel.app"
         ));
 
         config.addAllowedHeader("*");
